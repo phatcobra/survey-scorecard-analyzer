@@ -1,5 +1,7 @@
 # Customer Survey Interpretation & Scorecard Impact Analyzer
 
+[![CI](https://github.com/phatcobra/survey-scorecard-analyzer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/phatcobra/survey-scorecard-analyzer/actions/workflows/ci.yml)
+
 > The company asks customers for both a 1–10 score and a written comment, but only the number actually matters. An 8 counts as a failure even if the customer says the service was excellent. This system detects those contradictions and shows how much each survey affects the branch score, so managers can see when the scorecard may not accurately represent the service the customer described.
 
 **One-sentence technical version:** a survey-consistency analyzer that compares the scorecard's binary interpretation of a customer rating with the customer's written feedback and quantifies the survey's impact on aggregate performance metrics.
@@ -79,6 +81,19 @@ streamlit run app/streamlit_app.py
 ```
 
 Optional: `--sentiment comprehend` routes comment sentiment through Amazon Comprehend (batch, opt-in). The honest contract: **official PASS/FAIL treatment and scorecard mathematics are completely independent of sentiment. Sentiment is used only to interpret the written comment and identify score/comment conflicts; it can never alter the customer's score, official treatment, scorecard, bonus tier, or employment outcome.**
+
+## Automated checks
+
+On each pull request and push to `main`, GitHub Actions checks the Python code,
+runs the offline tests and requires at least 90% coverage with branch tracking
+across `src/`. It regenerates the synthetic inputs and outputs and fails if they
+differ from the committed files. The headless Streamlit test verifies
+24,021 surveys across 1,000 branches. It checks that the screened cohort shows
+2,007 conflicts and the unscreened cohort shows zero.
+
+CI uses rule-based sentiment and no AWS credentials. To run the dashboard
+check locally, install the dependencies from `requirements.txt` and run
+`python scripts/check_dashboard.py` from the project root.
 
 ## Results (synthetic data)
 
